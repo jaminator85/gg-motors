@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GG모터스 - 사이드미러 출장 블로그 글 생성기</title>
+    <!-- Tailwind CSS 로드 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 폰트: Pretendard & Inter -->
+    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+    <!-- 아이콘: Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        body {
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+            background-color: #f1f5f9;
+        }
+        /* 커스텀 스크롤바 */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        /* 블로그 미리보기 내부 스타일 */
+        .blog-content {
+            line-height: 1.8;
+            color: #333;
+            word-break: keep-all;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- 상단 헤더 -->
+    <header class="bg-slate-900 text-white shadow-md sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="bg-blue-600 p-2 rounded-lg">
+                    <i class="ph ph-car-profile text-2xl text-white"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg leading-tight tracking-tight">GG모터스 블로그 생성기</h1>
+                    <p class="text-xs text-slate-400">사이드미러 출장 수리/교체 전문 포스팅 도구</p>
+                </div>
+            </div>
+            <div class="flex items-center space-x-2">
+                <button onclick="copyToClipboard('rich')" class="bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-semibold py-2 px-4 rounded-lg shadow transition flex items-center space-x-1.5 cursor-pointer">
+                    <i class="ph ph-copy text-lg"></i>
+                    <span class="hidden sm:inline">네이버 블로그용 복사 (서식 포함)</span>
+                    <span class="sm:hidden">서식 복사</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 메인 컨텐츠 영역 (좌: 입력 폼, 우: 실시간 미리보기) -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- 좌측: 정보 입력 및 사진 업로드 패널 -->
+        <section class="lg:col-span-5 space-y-5">
+            
+            <!-- 기본 작업 정보 카드 -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+                <h2 class="text-base font-bold text-slate-900 mb-4 flex items-center gap-2">
+                    <i class="ph ph-note-pencil text-blue-600 text-xl"></i>
+                    출장 작업 정보 입력
+                </h2>
+
+                <div class="space-y-4">
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">출장 지역 *</label>
+                            <input type="text" id="region" value="서울 영등포구 여의도동" placeholder="예: 서울 강남구 역삼동"
+                                class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">차종 / 연식 *</label>
+                            <input type="text" id="carModel" value="그랜저 IG (18년식)" placeholder="예: 아반떼 CN7, BMW 520d"
+                                class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">고장 부위</label>
+                            <select id="side" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none bg-white">
+                                <option value="운전석">운전석 (좌측)</option>
+                                <option value="조수석">조수석 (우측)</option>
+                                <option value="양쪽">양쪽 (좌/우)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">주요 증상 *</label>
+                            <select id="symptom" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none bg-white">
+                                <option value="폴딩(접힘) 불량 / 모터 헛돎">폴딩(접힘) 불량 / 모터 헛돎</option>
+                                <option value="접촉사고로 인한 파손(하우징/커버)">접촉사고로 인한 파손(하우징/커버)</option>
+                                <option value="사이드미러 거울(유리) 깨짐">사이드미러 거울(유리) 깨짐</option>
+                                <option value="방향지시등(시그널) 점등 불량">방향지시등(시그널) 점등 불량</option>
+                                <option value="전동 각도 조절 불가">전동 각도 조절 불가</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">시공 내용 (해결 방법) *</label>
+                        <input type="text" id="solution" value="내부 강화 쇠기어 & 모터 어셈블리 부분 교체" placeholder="예: 정품 신품 통교체, 중고 재생품 교체 등"
+                            class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">소요 시간</label>
+                            <input type="text" id="duration" value="약 30분" placeholder="예: 약 30분"
+                                class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">예상 비용 절감 효과</label>
+                            <input type="text" id="saving" value="사업소 대비 최대 60~70% 절감" placeholder="예: 사업소 대비 절반 가격"
+                                class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">현장 특이사항 / 고객 반응 (선택)</label>
+                        <textarea id="note" rows="2" placeholder="예: 회사 지하주차장에서 점심시간에 맞춰 수리해 드렸더니 너무 편하다고 만족하셨습니다."
+                            class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition">직장 주차장으로 직접 방문하여 점심시간에 맞춰 빠르게 수리해 드렸습니다. 사업소 예약 대기 없이 당일 해결되어 고객님께서 매우 만족하셨습니다.</textarea>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3 pt-2 border-t border-slate-100">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">연락처 (전화번호)</label>
+                            <input type="text" id="phone" value="010-0000-0000" placeholder="010-XXXX-XXXX"
+                                class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">서비스 가능 지역</label>
+                            <input type="text" id="serviceArea" value="서울 / 경기 / 인천 전지역 출장" placeholder="예: 서울/경기 전지역"
+                                class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 비포 / 애프터 사진 업로드 카드 -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+                <h2 class="text-base font-bold text-slate-900 mb-1 flex items-center gap-2">
+                    <i class="ph ph-images text-blue-600 text-xl"></i>
+                    비포(Before) & 애프터(After) 사진 삽입
+                </h2>
+                <p class="text-xs text-slate-500 mb-4">사진을 올리면 우측 미리보기에 즉시 배치됩니다. (업로드한 사진은 서버에 저장되지 않으며 브라우저에서만 처리됩니다)</p>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <!-- Before 사진 업로드 -->
+                    <div class="flex flex-col">
+                        <label class="block text-xs font-bold text-rose-600 mb-1.5 flex items-center justify-between">
+                            <span>BEFORE (수리 전)</span>
+                            <button type="button" onclick="removeImage('before')" id="removeBeforeBtn" class="hidden text-slate-400 hover:text-rose-500 text-xs underline cursor-pointer">삭제</button>
+                        </label>
+                        <label for="beforeInput" class="relative flex flex-col items-center justify-center h-36 border-2 border-dashed border-rose-300 bg-rose-50/50 hover:bg-rose-50 rounded-xl cursor-pointer transition overflow-hidden group">
+                            <div id="beforePlaceholder" class="flex flex-col items-center text-center p-2">
+                                <i class="ph ph-camera-plus text-2xl text-rose-400 mb-1 group-hover:scale-110 transition"></i>
+                                <span class="text-xs font-medium text-rose-600">수리 전 사진 선택</span>
+                            </div>
+                            <img id="beforePreview" class="hidden w-full h-full object-cover" alt="Before preview">
+                            <input type="file" id="beforeInput" accept="image/*" class="hidden" onchange="handleImageUpload(event, 'before')">
+                        </label>
+                    </div>
+
+                    <!-- After 사진 업로드 -->
+                    <div class="flex flex-col">
+                        <label class="block text-xs font-bold text-emerald-600 mb-1.5 flex items-center justify-between">
+                            <span>AFTER (수리 후)</span>
+                            <button type="button" onclick="removeImage('after')" id="removeAfterBtn" class="hidden text-slate-400 hover:text-rose-500 text-xs underline cursor-pointer">삭제</button>
+                        </label>
+                        <label for="afterInput" class="relative flex flex-col items-center justify-center h-36 border-2 border-dashed border-emerald-300 bg-emerald-50/50 hover:bg-emerald-50 rounded-xl cursor-pointer transition overflow-hidden group">
+                            <div id="afterPlaceholder" class="flex flex-col items-center text-center p-2">
+                                <i class="ph ph-check-circle text-2xl text-emerald-400 mb-1 group-hover:scale-110 transition"></i>
+                                <span class="text-xs font-medium text-emerald-600">수리 후 사진 선택</span>
+                            </div>
+                            <img id="afterPreview" class="hidden w-full h-full object-cover" alt="After preview">
+                            <input type="file" id="afterInput" accept="image/*" class="hidden" onchange="handleImageUpload(event, 'after')">
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- 우측: 블로그 포스팅 실시간 미리보기 패널 -->
+        <section class="lg:col-span-7 flex flex-col">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 flex flex-col flex-1 overflow-hidden">
+                <!-- 미리보기 상단 툴바 -->
+                <div class="bg-slate-50 border-b border-slate-200 px-5 py-3 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center space-x-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                        <h2 class="text-sm font-bold text-slate-800">블로그 포스팅 실시간 미리보기</h2>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <button onclick="copyTitle()" class="text-xs bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-medium py-1.5 px-3 rounded-lg transition cursor-pointer">
+                            제목만 복사
+                        </button>
+                        <button onclick="copyToClipboard('text')" class="text-xs bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-medium py-1.5 px-3 rounded-lg transition cursor-pointer">
+                            텍스트만 복사
+                        </button>
+                        <button onclick="copyToClipboard('rich')" class="text-xs bg-blue-600 hover:bg-blue-700 text-white font-semibold py-1.5 px-3 rounded-lg shadow-sm transition cursor-pointer">
+                            본문 전체 복사 (서식 포함)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 블로그 제목 영역 -->
+                <div class="px-6 py-4 border-b border-slate-100 bg-blue-50/40">
+                    <span class="inline-block text-[11px] font-bold text-blue-600 uppercase tracking-wider mb-1">추천 블로그 제목</span>
+                    <div id="previewTitle" class="text-lg sm:text-xl font-extrabold text-slate-900 leading-snug">
+                        <!-- JS로 자동 생성 -->
+                    </div>
+                </div>
+
+                <!-- 블로그 본문 영역 (복사 대상) -->
+                <div class="p-6 sm:p-8 overflow-y-auto flex-1 bg-white">
+                    <div id="blogPreviewArea" class="blog-content max-w-2xl mx-auto">
+                        <!-- JS로 자동 생성 -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 토스트 메시지 (alert 대체) -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-sm font-medium px-5 py-3 rounded-full shadow-lg flex items-center space-x-2 opacity-0 pointer-events-none transition-opacity duration-300 z-50">
+        <i class="ph ph-check-circle text-emerald-400 text-lg"></i>
+        <span id="toastMessage">복사되었습니다!</span>
+    </div>
+
+    <script>
+        // 이미지 데이터를 저장할 상태 변수
+        let images = {
+            before: null,
+            after: null
+        };
+
+        // 입력 필드 ID 목록
+        const fieldIds = [
+            'region', 'carModel', 'side', 'symptom', 
+            'solution', 'duration', 'saving', 'note', 
+            'phone', 'serviceArea'
+        ];
+
+        // 모든 입력 필드에 실시간 이벤트 리스너 등록
+        window.onload = function() {
+            fieldIds.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    el.addEventListener('input', updatePreview);
+                    el.addEventListener('change', updatePreview);
+                }
+            });
+            updatePreview();
+        };
+
+        // 토스트 알림 표시 함수
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toastMessage');
+            toastMessage.textContent = message;
+            toast.classList.remove('opacity-0', 'pointer-events-none');
+            toast.classList.add('opacity-100');
+            
+            setTimeout(() => {
+                toast.classList.remove('opacity-100');
+                toast.classList.add('opacity-0', 'pointer-events-none');
+            }, 2500);
+        }
+
+        // 이미지 업로드 처리 함수
+        function handleImageUpload(event, type) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                images[type] = e.target.result;
+                
+                // 좌측 썸네일 업데이트
+                const previewImg = document.getElementById(type + 'Preview');
+                const placeholder = document.getElementById(type + 'Placeholder');
+                const removeBtn = document.getElementById('remove' + type.charAt(0).toUpperCase() + type.slice(1) + 'Btn');
+                
+                previewImg.src = e.target.result;
+                previewImg.classList.remove('hidden');
+                placeholder.classList.add('hidden');
+                removeBtn.classList.remove('hidden');
+
+                // 우측 블로그 미리보기 업데이트
+                updatePreview();
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // 이미지 삭제 함수
+        function removeImage(type) {
+            images[type] = null;
+            document.getElementById(type + 'Input').value = '';
+            
+            const previewImg = document.getElementById(type + 'Preview');
+            const placeholder = document.getElementById(type + 'Placeholder');
+            const removeBtn = document.getElementById('remove' + type.charAt(0).toUpperCase() + type.slice(1) + 'Btn');
+            
+            previewImg.src = '';
+            previewImg.classList.add('hidden');
+            placeholder.classList.remove('hidden');
+            removeBtn.classList.add('hidden');
+
+            updatePreview();
+        }
+
+        // 블로그 글 HTML 및 제목 실시간 생성 함수
+        function updatePreview() {
+            const region = document.getElementById('region').value.trim() || '고객님 계신 곳';
+            const carModel = document.getElementById('carModel').value.trim() || '차량';
+            const side = document.getElementById('side').value;
+            const symptom = document.getElementById('symptom').value;
+            const solution = document.getElementById('solution').value.trim() || '고장 부위 정밀 수리';
+            const duration = document.getElementById('duration').value.trim() || '약 30분';
+            const saving = document.getElementById('saving').value.trim() || '사업소 대비 합리적인 비용';
+            const note = document.getElementById('note').value.trim();
+            const phone = document.getElementById('phone').value.trim() || '010-0000-0000';
+            const serviceArea = document.getElementById('serviceArea').value.trim() || '서울/경기 전지역';
+
+            // 1. 추천 제목 생성 (지역 + 차종 + 증상 + 출장)
+            const titleText = `[${region}] ${carModel} ${side} 사이드미러 ${symptom.split('/')[0].trim()}? gg모터스 당일 출장으로 반값 해결!`;
+            document.getElementById('previewTitle').textContent = titleText;
+
+            // 2. 비포 / 애프터 이미지 영역 HTML 생성 (네이버 블로그 붙여넣기 호환 인라인 스타일)
+            const beforeImgHtml = images.before 
+                ? `<img src="${images.before}" style="width: 100%; max-width: 100%; height: auto; border-radius: 8px; display: block;" alt="수리 전" />`
+                : `<div style="background-color: #fef2f2; border: 2px dashed #fca5a5; color: #b91c1c; padding: 40px 10px; border-radius: 8px; font-weight: bold; font-size: 14px;">[여기에 수리 전(BEFORE) 사진을 올려주세요]</div>`;
+
+            const afterImgHtml = images.after 
+                ? `<img src="${images.after}" style="width: 100%; max-width: 100%; height: auto; border-radius: 8px; display: block;" alt="수리 후" />`
+                : `<div style="background-color: #ecfdf5; border: 2px dashed #6ee7b7; color: #047857; padding: 40px 10px; border-radius: 8px; font-weight: bold; font-size: 14px;">[여기에 수리 후(AFTER) 사진을 올려주세요]</div>`;
+
+            // 3. 블로그 본문 HTML (네이버 블로그 호환성을 위해 인라인 CSS 적극 사용)
+            const blogHtml = `
+                <div style="font-size: 16px; line-height: 1.85; color: #222222;">
+                    <p style="margin-bottom: 20px;">
+                        안녕하세요! <b>사이드미러 출장 수리/교체 전문 gg모터스</b>입니다.<br>
+                        사이드미러가 고장 나거나 파손되면 운행도 위험하고, 그렇다고 정비소나 서비스센터에 가자니 <b>예약 대기, 시간 낭비, 그리고 수십만 원에 달하는 통교체 비용</b> 때문에 막막하셨죠?
+                    </p>
+
+                    <div style="background-color: #f8fafc; border-left: 5px solid #2563eb; padding: 18px 20px; border-radius: 4px 12px 12px 4px; margin: 24px 0;">
+                        <p style="margin: 0 0 10px 0; font-size: 17px; font-weight: bold; color: #1e3a8a;">
+                            💡 왜 많은 고객님이 gg모터스를 선택하실까요?
+                        </p>
+                        <p style="margin: 6px 0; font-size: 15px;"><b>1. 압도적인 비용 절감:</b> 무조건 통째로 교체하지 않습니다. 고장 난 내부 부품(모터, 기어, 커버 등)만 쏙 골라 수리해 <b>${saving}</b> 효과를 드립니다.</p>
+                        <p style="margin: 6px 0; font-size: 15px;"><b>2. 내 시간은 소중하니까! 100% 출장:</b> 집 주차장, 회사 주차장 어디든 직접 찾아갑니다. <b>${duration}</b>이면 현장에서 즉시 완료됩니다.</p>
+                        <p style="margin: 6px 0; font-size: 15px;"><b>3. 확실한 사후 관리(A/S):</b> 수리 후 정상 작동 여부를 꼼꼼히 체크하며, 책임감 있는 시공을 약속드립니다.</p>
+                    </div>
+
+                    <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 30px 0;">
+
+                    <h3 style="font-size: 19px; font-weight: bold; color: #0f172a; margin-bottom: 16px;">
+                        ✅ 오늘의 출장 수리 리포트
+                    </h3>
+
+                    <table style="width: 100%; border-collapse: collapse; margin-bottom: 26px; font-size: 15px;">
+                        <tbody>
+                            <tr>
+                                <th style="width: 30%; background-color: #f1f5f9; border: 1px solid #cbd5e1; padding: 12px; text-align: left; color: #334155;">출장 지역</th>
+                                <td style="border: 1px solid #cbd5e1; padding: 12px; font-weight: bold; color: #0f172a;">${region}</td>
+                            </tr>
+                            <tr>
+                                <th style="background-color: #f1f5f9; border: 1px solid #cbd5e1; padding: 12px; text-align: left; color: #334155;">차량 정보</th>
+                                <td style="border: 1px solid #cbd5e1; padding: 12px;">${carModel} (${side})</td>
+                            </tr>
+                            <tr>
+                                <th style="background-color: #f1f5f9; border: 1px solid #cbd5e1; padding: 12px; text-align: left; color: #334155;">고장 증상</th>
+                                <td style="border: 1px solid #cbd5e1; padding: 12px; color: #dc2626; font-weight: bold;">${symptom}</td>
+                            </tr>
+                            <tr>
+                                <th style="background-color: #f1f5f9; border: 1px solid #cbd5e1; padding: 12px; text-align: left; color: #334155;">시공 내용</th>
+                                <td style="border: 1px solid #cbd5e1; padding: 12px; color: #2563eb; font-weight: bold;">${solution}</td>
+                            </tr>
+                            <tr>
+                                <th style="background-color: #f1f5f9; border: 1px solid #cbd5e1; padding: 12px; text-align: left; color: #334155;">소요 시간</th>
+                                <td style="border: 1px solid #cbd5e1; padding: 12px;">${duration}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <h3 style="font-size: 19px; font-weight: bold; color: #0f172a; margin: 30px 0 14px 0;">
+                        📸 수리 전(BEFORE) vs 수리 후(AFTER)
+                    </h3>
+
+                    <div style="margin-bottom: 24px; text-align: center;">
+                        <p style="font-weight: bold; color: #e11d48; background-color: #ffe4e6; display: inline-block; padding: 4px 14px; border-radius: 20px; font-size: 14px; margin-bottom: 10px;">
+                            ▼ 수리 전 (BEFORE) - ${symptom}
+                        </p>
+                        ${beforeImgHtml}
+                    </div>
+
+                    <div style="margin-bottom: 28px; text-align: center;">
+                        <p style="font-weight: bold; color: #059669; background-color: #d1fae5; display: inline-block; padding: 4px 14px; border-radius: 20px; font-size: 14px; margin-bottom: 10px;">
+                            ▼ 수리 후 (AFTER) - 완벽 복원 완료!
+                        </p>
+                        ${afterImgHtml}
+                    </div>
+
+                    ${note ? `
+                    <div style="background-color: #fffbeb; border: 1px solid #fde68a; border-radius: 10px; padding: 16px 20px; margin: 24px 0;">
+                        <p style="margin: 0; font-weight: bold; color: #b45309; font-size: 15px; margin-bottom: 6px;">💬 현장 작업 후기</p>
+                        <p style="margin: 0; font-size: 15px; color: #451a03;">${note.replace(/\n/g, '<br>')}</p>
+                    </div>
+                    ` : ''}
+
+                    <div style="background-color: #0f172a; color: #ffffff; border-radius: 14px; padding: 26px 22px; text-align: center; margin-top: 32px;">
+                        <p style="margin: 0 0 8px 0; font-size: 15px; color: #94a3b8;">
+                            사이드미러 고장, 더 이상 비싸게 통교체하지 마세요!
+                        </p>
+                        <p style="margin: 0 0 16px 0; font-size: 20px; font-weight: bold; color: #ffffff;">
+                            gg모터스 사이드미러 출장 상담 & 예약
+                        </p>
+                        <p style="margin: 0 0 12px 0; font-size: 24px; font-weight: 900; color: #38bdf8; letter-spacing: 0.5px;">
+                            📞 ${phone}
+                        </p>
+                        <p style="margin: 0; font-size: 14px; color: #cbd5e1;">
+                            출장 가능 지역: ${serviceArea}<br>
+                            <span style="color: #fde047;">※ 파손 사진 1장만 문자로 보내주시면 1분 내로 정확한 견적을 안내해 드립니다!</span>
+                        </p>
+                    </div>
+
+                    <p style="margin-top: 24px; font-size: 13px; color: #64748b; line-height: 1.7;">
+                        #gg모터스 #사이드미러출장수리 #${region.replace(/\s+/g, '')}사이드미러 #${carModel.split(' ')[0]}사이드미러 #사이드미러폴딩고장 #사이드미러교체비용 #출장자동차수리
+                    </p>
+                </div>
+            `;
+
+            document.getElementById('blogPreviewArea').innerHTML = blogHtml;
+        }
+
+        // 제목만 복사
+        function copyTitle() {
+            const title = document.getElementById('previewTitle').textContent;
+            const tempInput = document.createElement('textarea');
+            tempInput.value = title;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            showToast('블로그 제목이 복사되었습니다!');
+        }
+
+        // 본문 복사 (서식 포함 / 일반 텍스트)
+        function copyToClipboard(mode) {
+            const contentEl = document.getElementById('blogPreviewArea');
+            
+            if (mode === 'text') {
+                const tempInput = document.createElement('textarea');
+                tempInput.value = contentEl.innerText;
+                document.body.appendChild(tempInput);
+                tempInput.select();
+                document.execCommand('copy');
+                document.body.removeChild(tempInput);
+                showToast('일반 텍스트로 복사되었습니다!');
+                return;
+            }
+
+            // 서식 포함 복사 (네이버 블로그, 티스토리 에디터 붙여넣기용)
+            try {
+                const selection = window.getSelection();
+                const range = document.createRange();
+                range.selectNodeContents(contentEl);
+                selection.removeAllRanges();
+                selection.addRange(range);
+                
+                const successful = document.execCommand('copy');
+                selection.removeAllRanges();
+
+                if (successful) {
+                    showToast('서식과 표, 사진이 포함되게 복사되었습니다! 블로그에 붙여넣기(Ctrl+V)하세요.');
+                } else {
+                    showToast('복사에 실패했습니다. 본문을 드래그하여 복사해 주세요.');
+                }
+            } catch (err) {
+                showToast('복사 중 오류가 발생했습니다.');
+            }
+        }
+    </script>
+</body>
+</html>
